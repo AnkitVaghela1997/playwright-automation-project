@@ -59,7 +59,7 @@ def test_alerts(page):
 
 def test_drag_and_drop(page):
     drag_and_drop_page = DragAndDropPage(page)
-    drag_and_drop_page.navigate.to()
+    drag_and_drop_page.navigate()
     drag_and_drop_page.perform_drag_and_drop("source_id", "target_id")
     assert drag_and_drop_page.is_dropped_successfully()
 
