@@ -1,5 +1,7 @@
 playwright
 pytest
 pytest-asyncio
-asyncio
-```
+pytest-playwright
+pytest-html
+flask
+apscheduler

@@ -1,21 +1,26 @@
 class BasePage:
+    BASE_URL = "https://the-internet.herokuapp.com"
+
     def __init__(self, page):
         self.page = page
 
-    async def navigate_to(self, url):
-        await self.page.goto(url)
+    def navigate(self, path):
+        self.page.goto(f"{self.BASE_URL}/{path}")
 
-    async def wait_for_selector(self, selector):
-        await self.page.wait_for_selector(selector)
+    def navigate_to(self, url):
+        self.page.goto(url)
 
-    async def click(self, selector):
-        await self.page.click(selector)
+    def wait_for_selector(self, selector):
+        self.page.wait_for_selector(selector)
 
-    async def fill(self, selector, value):
-        await self.page.fill(selector, value)
+    def click(self, selector):
+        self.page.locator(selector).click()
 
-    async def get_text(self, selector):
-        return await self.page.text_content(selector)
+    def fill(self, selector, value):
+        self.page.locator(selector).fill(value)
 
-    async def is_visible(self, selector):
-        return await self.page.is_visible(selector)
+    def get_text(self, selector):
+        return self.page.locator(selector).text_content()
+
+    def is_visible(self, selector):
+        return self.page.locator(selector).is_visible()

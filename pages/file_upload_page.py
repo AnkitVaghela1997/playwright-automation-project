@@ -1,13 +1,25 @@
-class FileUploadPage:
+from pathlib import Path
+
+from pages.base_page import BasePage
+
+
+class FileUploadPage(BasePage):
     def __init__(self, page):
-        self.page = page
-        self.file_input_selector = 'input[type="file"]'
-        self.upload_button_selector = 'input[type="submit"]'
-        self.upload_success_message_selector = '#uploaded-files'
+        super().__init__(page)
+        self.file_input = page.locator("#file-upload")
+        self.upload_button = page.locator("#file-submit")
+        self.uploaded_files = page.locator("#uploaded-files")
 
-    async def upload_file(self, file_path):
-        await self.page.locator(self.file_input_selector).set_input_files(file_path)
-        await self.page.locator(self.upload_button_selector).click()
+    def navigate(self):
+        super().navigate("upload")
 
-    async def get_upload_success_message(self):
-        return await self.page.locator(self.upload_success_message_selector).inner_text()
+    def upload_file(self, file_path):
+        path = Path(file_path).resolve()
+        self.file_input.set_input_files(str(path))
+        self.upload_button.click()
+
+    def is_upload_successful(self):
+        return self.page.locator("h3").inner_text() == "File Uploaded!"
+
+    def get_upload_success_message(self):
+        return self.uploaded_files.inner_text()

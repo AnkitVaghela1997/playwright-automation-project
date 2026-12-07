@@ -1,22 +1,31 @@
-class AlertsPage:
+from pages.base_page import BasePage
+
+
+class AlertsPage(BasePage):
     def __init__(self, page):
-        self.page = page
+        super().__init__(page)
 
-    async def trigger_alert(self):
-        await self.page.click("button[onclick='jsAlert()']")
+    def navigate(self):
+        super().navigate("javascript_alerts")
 
-    async def accept_alert(self):
-        await self.page.on("dialog", lambda dialog: dialog.accept())
+    def trigger_alert(self):
+        self.page.get_by_role("button", name="Click for JS Alert").click()
 
-    async def trigger_confirm(self):
-        await self.page.click("button[onclick='jsConfirm()']")
+    def accept_alert(self):
+        # Acceptance must be registered before the dialog opens.
+        # Kept as a compatibility method for the POM demo.
+        pass
 
-    async def dismiss_confirm(self):
-        await self.page.on("dialog", lambda dialog: dialog.dismiss())
+    def trigger_confirm(self, accept=True):
+        self.page.once("dialog", lambda dialog: dialog.accept() if accept else dialog.dismiss())
+        self.page.get_by_role("button", name="Click for JS Confirm").click()
 
-    async def trigger_prompt(self, text):
-        await self.page.click("button[onclick='jsPrompt()']")
-        await self.page.on("dialog", lambda dialog: dialog.accept(text))
+    def trigger_prompt(self, text, accept=True):
+        self.page.once("dialog", lambda dialog: dialog.accept(text) if accept else dialog.dismiss())
+        self.page.get_by_role("button", name="Click for JS Prompt").click()
 
-    async def get_result_text(self):
-        return await self.page.text_content("#result")
+    def get_result_text(self):
+        return self.page.locator("#result").inner_text()
+
+    def is_alert_accepted(self):
+        return "You successfully clicked an alert" in self.get_result_text()

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relay QA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Relay QA home">
+      <span class="brand-mark"><i data-lucide="workflow"></i></span>
+      <span>Relay QA</span>
+    </a>
+    <nav class="nav" aria-label="Primary navigation">
+      <button class="nav-item active" data-view="overview"><i data-lucide="layout-dashboard"></i><span>Overview</span></button>
+      <button class="nav-item" data-view="tests"><i data-lucide="flask-conical"></i><span>Test library</span><b id="testCount">0</b></button>
+      <button class="nav-item" data-view="suites"><i data-lucide="layers-3"></i><span>Suites</span></button>
+      <button class="nav-item" data-view="schedules"><i data-lucide="calendar-clock"></i><span>Schedules</span></button>
+      <button class="nav-item" data-view="runs"><i data-lucide="activity"></i><span>Run history</span></button>
+    </nav>
+    <div class="environment">
+      <div class="env-dot"></div>
+      <div><strong>Staging</strong><span>The Internet</span></div>
+      <i data-lucide="chevron-down"></i>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" id="sectionEyebrow">Workspace</p>
+        <h1 id="pageTitle">Overview</h1>
+      </div>
+      <div class="top-actions">
+        <label class="browser-mode" title="Browser execution mode"><i data-lucide="monitor"></i><select id="browserMode"><option value="headless">Headless</option><option value="headed">Headed</option></select></label>
+        <button class="icon-button" id="refreshButton" title="Refresh"><i data-lucide="refresh-cw"></i></button>
+        <button class="primary-button" id="runSelectedButton"><i data-lucide="play"></i>Run selected</button>
+      </div>
+    </header>
+
+    <section id="overviewView" class="view active">
+      <div class="metrics">
+        <article class="metric"><div class="metric-icon green"><i data-lucide="circle-check"></i></div><div><span>Pass rate</span><strong id="passRate">—</strong><small id="passTrend">Awaiting runs</small></div></article>
+        <article class="metric"><div class="metric-icon blue"><i data-lucide="flask-conical"></i></div><div><span>Tests</span><strong id="metricTests">—</strong><small>Discovered automatically</small></div></article>
+        <article class="metric"><div class="metric-icon amber"><i data-lucide="timer"></i></div><div><span>Avg. duration</span><strong id="avgDuration">—</strong><small>Across completed runs</small></div></article>
+        <article class="metric"><div class="metric-icon coral"><i data-lucide="calendar-clock"></i></div><div><span>Schedules</span><strong id="metricSchedules">—</strong><small>Active automation</small></div></article>
+      </div>
+      <div class="grid-two">
+        <article class="panel"><div class="panel-header"><div><p class="eyebrow">Recent activity</p><h2>Latest runs</h2></div><button class="text-button" data-go="runs">View all</button></div><div id="recentRuns" class="run-list"></div></article>
+        <article class="panel"><div class="panel-header"><div><p class="eyebrow">Execution</p><h2>Test health</h2></div></div><div class="health-chart"><div class="donut" id="healthDonut"><div><strong id="healthPercent">—</strong><span>pass rate</span></div></div><div class="legend" id="healthLegend"></div></div></article>
+      </div>
+    </section>
+
+    <section id="testsView" class="view">
+      <div class="toolbar"><label class="search"><i data-lucide="search"></i><input id="testSearch" placeholder="Search tests"></label><button class="secondary-button" id="selectAllTests">Select all</button></div>
+      <div class="table-wrap"><table><thead><tr><th><input type="checkbox" id="masterTestCheckbox" aria-label="Select all tests"></th><th>Test</th><th>Feature file</th><th>Type</th><th></th></tr></thead><tbody id="testTable"></tbody></table></div>
+    </section>
+
+    <section id="suitesView" class="view">
+      <div class="toolbar"><div><p class="subtle" id="suiteCount">0 suites</p></div><button class="primary-button" id="newSuiteButton"><i data-lucide="plus"></i>New suite</button></div>
+      <div id="suiteGrid" class="suite-grid"></div>
+    </section>
+
+    <section id="schedulesView" class="view">
+      <div class="toolbar"><div><p class="subtle" id="scheduleCount">0 schedules</p></div><button class="primary-button" id="newScheduleButton"><i data-lucide="plus"></i>New schedule</button></div>
+      <div id="scheduleList" class="schedule-list"></div>
+    </section>
+
+    <section id="runsView" class="view">
+      <div class="table-wrap"><table><thead><tr><th>Run</th><th>Suite</th><th>Status</th><th>Passed</th><th>Failed</th><th>Duration</th><th>Mode</th><th>Started</th><th></th></tr></thead><tbody id="runTable"></tbody></table></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="suiteModal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="suiteModalTitle">
+      <div class="modal-header"><div><p class="eyebrow">Test suite</p><h2 id="suiteModalTitle">Create suite</h2></div><button class="icon-button close-modal" title="Close"><i data-lucide="x"></i></button></div>
+      <label>Suite name<input id="suiteName" placeholder="e.g. Release regression"></label>
+      <label>Description<input id="suiteDescription" placeholder="What is this suite for?"></label>
+      <div class="suite-test-picker"><div class="picker-header"><strong>Included tests</strong><span id="suiteTestCount">0 selected</span></div><div id="suiteTestList"></div></div>
+      <div class="modal-actions"><button class="secondary-button close-modal">Cancel</button><button class="primary-button" id="saveSuiteButton"><i data-lucide="check"></i>Save suite</button></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="scheduleModal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+      <div class="modal-header"><div><p class="eyebrow">Automation</p><h2 id="scheduleModalTitle">Schedule suite</h2></div><button class="icon-button close-modal" title="Close"><i data-lucide="x"></i></button></div>
+      <label>Suite<select id="scheduleSuite"></select></label>
+      <div class="schedule-form-grid">
+        <label>Schedule<select id="scheduleRepeat"><option value="daily">Every day</option><option value="weekdays">Every weekday</option><option value="weekly">Every week</option><option value="monthly">Every month</option><option value="once">Run once</option></select></label>
+        <label id="recurringTimeRow">Time<input id="scheduleTime" type="time" value="02:00"></label>
+      </div>
+      <label>Browser mode<select id="scheduleBrowserMode"><option value="headless">Headless</option><option value="headed">Headed</option></select></label>
+      <label id="weeklyDayRow">Day of week<select id="scheduleWeekday"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></label>
+      <label id="monthlyDayRow">Day of month<select id="scheduleMonthDay"></select></label>
+      <label id="onceRunRow">Date and time<input id="scheduleRunAt" type="datetime-local"></label>
+      <div class="modal-actions"><button class="secondary-button close-modal">Cancel</button><button class="primary-button" id="saveScheduleButton"><i data-lucide="calendar-plus"></i>Create schedule</button></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"><i data-lucide="circle-check"></i><span></span></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

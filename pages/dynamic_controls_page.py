@@ -1,19 +1,34 @@
-class DynamicControlsPage:
+from pages.base_page import BasePage
+
+
+class DynamicControlsPage(BasePage):
     def __init__(self, page):
-        self.page = page
-        self.input_field = self.page.locator('#input-example > input')
-        self.enable_button = self.page.locator('#btn-enable')
-        self.disable_button = self.page.locator('#btn-disable')
-        self.message = self.page.locator('#message')
+        super().__init__(page)
+        self.checkbox = page.locator("#checkbox-example #checkbox")
+        self.checkbox_button = page.locator("#checkbox-example button")
+        self.input_field = page.locator("#input-example input")
+        self.enable_button = page.locator("#input-example button")
+        self.message = page.locator("#message")
 
-    async def enable_input(self):
-        await self.enable_button.click()
+    def navigate(self):
+        super().navigate("dynamic_controls")
 
-    async def disable_input(self):
-        await self.disable_button.click()
+    def toggle_checkbox(self):
+        self.checkbox_button.click()
+        self.checkbox.wait_for(state="detached")
 
-    async def enter_text(self, text):
-        await self.input_field.fill(text)
+    def is_checkbox_enabled(self):
+        return not self.checkbox.is_visible()
 
-    async def get_message(self):
-        return await self.message.inner_text()
+    def enable_input(self):
+        self.enable_button.click()
+        self.input_field.wait_for(state="visible")
+
+    def disable_input(self):
+        self.input_field.fill("")
+
+    def enter_text(self, text):
+        self.input_field.fill(text)
+
+    def get_message(self):
+        return self.message.inner_text()

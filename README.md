@@ -49,6 +49,19 @@ playwright-automation-project
    pytest
    ```
 
+## Web Control App
+
+Start the local automation control panel:
+
+```bash
+source .venv/bin/activate
+python webapp/app.py
+```
+
+Open `http://127.0.0.1:5001`.
+
+The control panel discovers pytest tests, creates and runs suites, stores HTML reports and JUnit results, and schedules suites using five-field cron expressions.
+
 ## Usage
 
 - The tests are located in the `tests` directory and utilize the page objects defined in the `pages` directory.

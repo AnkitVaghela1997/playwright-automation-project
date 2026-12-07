@@ -1,15 +1,22 @@
-class DropdownPage:
+from pages.base_page import BasePage
+
+
+class DropdownPage(BasePage):
     def __init__(self, page):
-        self.page = page
-        self.dropdown_selector = 'select#dropdown'
+        super().__init__(page)
+        self.dropdown = page.locator("#dropdown")
 
-    async def select_option(self, option_value):
-        await self.page.select_option(self.dropdown_selector, option_value)
+    def navigate(self):
+        super().navigate("dropdown")
 
-    async def get_selected_option(self):
-        selected_option = await self.page.locator(self.dropdown_selector).input_value()
-        return selected_option
+    def select_option(self, option_label):
+        self.dropdown.select_option(label=option_label)
 
-    async def get_all_options(self):
-        options = await self.page.locator(self.dropdown_selector).query_selector_all('option')
-        return [await option.inner_text() for option in options]
+    def get_selected_option(self):
+        return self.dropdown.locator("option:checked").inner_text()
+
+    def is_option_selected(self, option_label):
+        return self.get_selected_option() == option_label
+
+    def get_all_options(self):
+        return self.dropdown.locator("option").all_inner_texts()
